@@ -1,3 +1,4 @@
+import { renderSheet } from "./sheet.js";
 import { progress, localDay } from "./engine.js";
 
 const outcomes = {
@@ -233,7 +234,7 @@ function importer(ctx) {
   const { root, state, save, toast } = ctx;
   const d = modal(
     root,
-    `<h2>Import curriculum</h2><p>Use your authorized CSV export, or paste a title and URL per line, separated by a tab.</p><label>Sheet name<input id="pr-sheet" value="${e(state.settings.primarySheet || "Striver A-to-Z")}" required></label><label class="pr-check"><input id="pr-primary-sheet" type="checkbox" checked> Include new entries in primary curriculum progress</label><label>CSV or Excel file<input type="file" id="pr-file" accept=".csv,.tsv,.txt,.xlsx"></label><label>Curriculum rows<textarea id="pr-rows" rows="6" placeholder="title,url,topic,pattern"></textarea></label><div id="pr-preview" role="status"></div><div class="pr-actions">${button("CSV template", "pr-template") + button("Excel template", "pr-xlsx")}${button("Preview", "pr-check")}<button id="pr-import" class="pr-primary" disabled>Import</button><button data-close>Cancel</button></div>`,
+    `<h2>Import curriculum</h2><p>Use your authorized CSV export, or paste a title and URL per line, separated by a tab.</p><label>Sheet name<input id="pr-sheet" value="${e("My curriculum")}" required></label><label class="pr-check"><input id="pr-primary-sheet" type="checkbox"> Use this import as my primary curriculum</label><label>CSV or Excel file<input type="file" id="pr-file" accept=".csv,.tsv,.txt,.xlsx"></label><label>Curriculum rows<textarea id="pr-rows" rows="6" placeholder="title,url,topic,pattern"></textarea></label><div id="pr-preview" role="status"></div><div class="pr-actions">${button("CSV template", "pr-template") + button("Excel template", "pr-xlsx")}${button("Preview", "pr-check")}<button id="pr-import" class="pr-primary" disabled>Import</button><button data-close>Cancel</button></div>`,
   );
   const rows = d.querySelector("#pr-rows"),
     sheet = d.querySelector("#pr-sheet"),
@@ -299,6 +300,14 @@ function importer(ctx) {
         d.querySelector("#pr-primary-sheet").checked &&
         sheet.value.trim() !== "Starter selection"
       ) {
+        state.settings.primarySheet = sheet.value.trim();
+        for (const p of state.problems)
+          if (
+            p.sheet === state.settings.primarySheet &&
+            p.kind !== "theory" &&
+            p.kind !== "contest"
+          )
+            p.primary = true;
         state.problems
           .filter((p) => p.sheet === "Starter selection")
           .forEach((p) => (p.primary = false));
@@ -320,7 +329,7 @@ function problems(ctx) {
       button("Import curriculum", "pr-add", true) +
         button("Add problem", "pr-new"),
     ) +
-    `<div class="pr-toolbar"><input id="pr-query" type="search" aria-label="Search problems" placeholder="Search problems, patterns, or notes"><select id="pr-filter" aria-label="Filter problems">${options(["All problems", "Due for review", "Overdue", "Awaiting independent solve", "Pass 2 pending", "Bookmarked", "Parked", "Missing notes", "Required assistance", "Watched solution", "Hard for me", "Officially easy but hard for me", "Forgotten after solving", "No revision in 30 days", "Repeated mistakes", "Interview-ready", "Recently attempted"])}</select><select id="pr-sort" aria-label="Sort problems">${options(["Curriculum order", "Title", "Recent attempt"])}</select>${button("Save view", "pr-save-view")}<select id="pr-views" aria-label="Open saved view"><option value="">Saved views</option>${(state.problemViews || []).map((v, i) => `<option value="${i}">${e(v.name)}</option>`).join("")}</select></div><div id="pr-list"></div>`;
+    `<div class="pr-toolbar"><input id="pr-query" type="search" aria-label="Search problems" placeholder="Search problems, patterns, or notes"><select id="pr-filter" aria-label="Filter problems">${options(["All problems", "Due for review", "Overdue", "Awaiting independent solve", "Pass 2 pending", "Bookmarked", "Parked", "Missing notes", "Required assistance", "Watched solution", "Hard for me", "Officially easy but hard for me", "Forgotten after solving", "No revision in 30 days", "Repeated mistakes", "Interview-ready", "Recently attempted"])}</select><select id="pr-sort" aria-label="Sort problems">${options(["Curriculum order", "Title", "Recent attempt"])}</select>${button("Save view", "pr-save-view")}<select id="pr-views" aria-label="Open saved view"><option value="My curriculum">Saved views</option>${(state.problemViews || []).map((v, i) => `<option value="${i}">${e(v.name)}</option>`).join("")}</select></div><div id="pr-list"></div>`;
   function show() {
     const q = root.querySelector("#pr-query").value.toLowerCase(),
       filter = root.querySelector("#pr-filter").value;
@@ -508,6 +517,25 @@ function detail(ctx, p) {
         )
         .join("") || "<p>Your first attempt will appear here.</p>"
     }`;
+  if (p.completedOn)
+    root
+      .querySelector(".pr-summary")
+      .insertAdjacentHTML(
+        "afterend",
+        "<p>Marked complete on " + e(p.completedOn) + " · Pass 1</p>",
+      );
+  if (p.sourceId)
+    root
+      .querySelector(".pr-actions")
+      .insertAdjacentHTML(
+        "afterbegin",
+        '<a href="#a2z">Back to A-to-Z</a> ' +
+          (safeUrl(p.url)
+            ? '<a href="' +
+              e(safeUrl(p.url)) +
+              '" target="_blank" rel="noopener noreferrer">Open question ?</a>'
+            : ""),
+      );
   if (h.length) {
     root
       .querySelector(".pr-summary")
@@ -562,7 +590,9 @@ function detail(ctx, p) {
     const values = {
       "First attempted": relative(first),
       "Latest attempt": relative(latest),
-      "First qualifying completion": relative(s.first),
+      "First qualifying completion": s.first?.manual
+        ? p.completedOn + " (marked)"
+        : relative(s.first),
       "First independent solve": relative(solved.at(-1)),
       "Latest independent solve": relative(solved[0]),
       "Last revised": relative(revisions[0]),
@@ -782,7 +812,11 @@ function log(ctx, p, session, original) {
     if (index >= 0) state.attempts[index] = a;
     else state.attempts.push(a);
     if (session) delete state.practiceTimers[p.id];
-    if (!original) delete p.reviewOverride;
+    if (!original) {
+      delete p.reviewOverride;
+      delete p.reviewOn;
+      delete p.reviewFor;
+    }
     try {
       await save();
     } catch (err) {
@@ -962,6 +996,10 @@ export function renderPractice(ctx, page, id) {
   ctx.root.onclick = null;
   ctx.root.onsubmit = null;
   ctx.root.onchange = null;
+  if (page === "a2z") {
+    renderSheet(ctx);
+    return;
+  }
   if (page === "problems") {
     problems(ctx);
     return;

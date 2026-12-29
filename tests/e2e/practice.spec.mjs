@@ -33,6 +33,7 @@ test("practice, delayed blind recall, both passes, backup, offline logging and m
     .fill(
       "id,title,url,topic,pattern,difficulty\nsynthetic,Synthetic boundary exercise,https://example.com/practice,Arrays,Hidden invariant,Easy",
     );
+  await page.locator("#pr-primary-sheet").check();
   await page.locator("#pr-check").click();
   await expect(page.locator("#pr-preview")).toContainText("1 new");
   await page.locator("#pr-import").click();
@@ -134,4 +135,42 @@ test("manual problem and unavailable weekdays survive reload", async ({
   await expect(page.locator("#main h1")).toHaveText("Personal practice");
   await page.locator('#sidebar a[href="#settings"]').click();
   await expect(page.getByLabel("Sun", { exact: true })).not.toBeChecked();
+});
+test("A-to-Z marks, bulk updates and reviews persist", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-04-01T04:30:00Z"));
+  await page.goto("/");
+  await page.locator("#skip").click();
+  await expect(page.locator("#main h1")).toHaveText("Today");
+  await page.locator('#sidebar a[href="#a2z"]').click();
+  await expect(page.locator(".az-row")).toHaveCount(453);
+  await page.locator("#az-step").selectOption("3");
+  await page.locator("#az-search").fill("Two Sum");
+  const row = page.locator(".az-row").first();
+  await expect(row.locator("a").first()).toHaveAttribute(
+    "href",
+    /takeuforward.org\/practice\/dsa\/two-sum\?/,
+  );
+  await row.locator("[data-mark]").click();
+  await expect(page.locator("#az-progress")).toContainText("1 / 453");
+  await row.locator("[data-queue]").click();
+  await expect(row).toContainText("Review 2026-04-01");
+  await page.reload();
+  await page.locator("#az-filter").selectOption("marked");
+  await expect(page.locator(".az-row")).toHaveCount(1);
+  await page.locator("#az-filter").selectOption("due");
+  await expect(page.locator(".az-row")).toHaveCount(1);
+  await page.locator("[data-review]").click();
+  await expect(page.locator("#pr-clock")).toBeVisible();
+  await expect(page.locator("#main")).not.toContainText("Hashing");
+  await page.locator('#sidebar a[href="#a2z"]').click();
+  await page.locator("#az-filter").selectOption("marked");
+  await page.locator("[data-mark]").click();
+  await expect(page.locator("#az-progress")).toContainText("0 / 453");
+  await page.locator("#az-filter").selectOption("all");
+  await page.locator("#az-step").selectOption("2");
+  await page.locator("#az-select").click();
+  await page.locator("#az-mark").click();
+  await expect(page.locator("#az-progress")).toContainText("7 / 453");
+  await page.locator('#sidebar a.navlink[href="#today"]').click();
+  await expect(page.locator(".metrics")).toContainText("0 days");
 });

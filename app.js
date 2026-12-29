@@ -8,6 +8,7 @@ import {
   csv,
 } from "./storage.js";
 import { plan, stats, localDay, progress } from "./engine.js";
+import { installCurriculum } from "./a2z.js";
 import { renderPractice } from "./practice.js";
 import { renderKnowledge } from "./knowledge.js";
 import { renderCloud } from "./cloud.js";
@@ -25,6 +26,7 @@ const esc = (v) =>
 const groups = {
   Practice: {
     today: "Today",
+    a2z: "A-to-Z Sheet",
     problems: "Problem library",
     revision: "Revision queue",
     interview: "Mock interview",
@@ -118,6 +120,7 @@ function save() {
   });
   return queue;
 }
+if (installCurriculum(state)) await save();
 const ctx = { root, state, go, toast, save, esc };
 function theme() {
   document.documentElement.dataset.theme =
@@ -319,6 +322,7 @@ function backup() {
       return;
     $("json").click();
     state = ctx.state = candidate;
+    installCurriculum(state);
     await save();
     go("today");
   };
@@ -597,7 +601,7 @@ function render() {
   else if (current === "backup") backup();
   else if (current === "integrations") renderCloud(ctx);
   else if (
-    ["detail", "session", "pass2", "blind", "problems"].includes(current)
+    ["detail", "session", "pass2", "blind", "problems", "a2z"].includes(current)
   )
     renderPractice(ctx, current, decodedId);
   else renderKnowledge(ctx, current, decodedId);

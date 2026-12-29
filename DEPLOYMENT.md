@@ -20,7 +20,7 @@ The target is ₹0 within free quotas. Monitor storage, Actions minutes and host
 
 ## First week
 
-1. Import your sheet or use the examples. Attempt one problem and write one observation.
+1. Open A-to-Z and mark previously solved problems. Attempt one problem and write one observation.
 2. Recall yesterday's approach before opening your notes. Record the missing step.
 3. Practice a related problem. Compare the invariant with the first.
 4. Try a blind revision and explain the time complexity aloud.

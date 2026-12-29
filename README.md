@@ -25,7 +25,7 @@ Open http://127.0.0.1:4173. Keep the same browser profile and address to access 
 
 ## Practice
 
-Set availability and a deadline or skip setup. The six starter examples are a small selection. Use Problem library → Import curriculum to download a CSV or Excel template, paste titles and links, or preview an authorized export. Keep stable IDs when updating. Omitted problems remain in the library. A primary import replaces the starter selection in progress totals. The [official sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet) is the curriculum reference. The app includes no scraped statements or editorial solutions.
+Open A-to-Z Sheet for 453 practice questions from the [official syllabus](https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/). Use Mark done or select several questions and choose Mark selected. The date defaults to today. Review starts blind recall. Review later puts a question in the revision queue. See [catalog and progress rules](A2Z.md). Use Problem library → Import curriculum for additional sheets.
 
 Open Today, solve externally, finish the timer and record a short reflection. A failed attempt can count toward practice when marked meaningful. Review tomorrow without revealing notes. A separate independent blind full solve can qualify for the second pass after seven days. See [scheduling](REVISION_ALGORITHM.md) and [research](LEARNING_SCIENCE.md). Pattern representatives and periodic reviews draw on Striver’s approach and the revision strategy attributed to Nancy Solanki in the project brief.
 

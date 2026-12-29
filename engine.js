@@ -33,7 +33,7 @@ const avg = (values) => (values.length ? sum(values) / values.length : 0);
 const full = (a) =>
   !a.revisionType ||
   ["full", "full-resolve", "Full Re-solve"].includes(a.revisionType);
-const independent = (a) => a.outcome === "independent" && !a.reveals?.length;
+const independent = (a) => a?.outcome === "independent" && !a.reveals?.length;
 const duration = (a) => Math.max(0, Number(a.minutes) || 0);
 const success = (a) =>
   full(a) &&
@@ -174,7 +174,42 @@ function replay(list, settings) {
 }
 
 export function progress(problem, attempts, settings = {}) {
-  const result = replay(history(attempts, problem.id), settings);
+  const list = history(attempts, problem.id);
+  const marked = problem.completedOn;
+  const result = replay(list, settings);
+  if (
+    marked &&
+    /^\d{4}-\d{2}-\d{2}$/.test(marked) &&
+    (!result.first || marked < localDay(result.first.at, settings.timezone))
+  ) {
+    result.first = { at: marked + "T12:00:00Z", manual: true };
+    result.pass1 = true;
+    result.second =
+      list.find(
+        (a) =>
+          a.blind &&
+          independent(a) &&
+          full(a) &&
+          (a.mode === "pass2" ||
+            (a.mode === "review" && a.revisionType === "full")) &&
+          daysBetween(marked, localDay(a.at, settings.timezone)) >=
+            Math.max(1, gap(settings)),
+      ) || null;
+    result.pass2 = !!result.second;
+    if (!result.last || localDay(result.last.at, settings.timezone) < marked) {
+      result.due = addDays(marked, 1);
+      result.reason = "Marked complete. Check recall tomorrow.";
+      result.mastery = "Understood";
+      result.interval = 1;
+    }
+  }
+  if (
+    problem.reviewOn &&
+    (!result.last || problem.reviewFor === result.last.id)
+  ) {
+    result.due = problem.reviewOn;
+    result.reason = "Review requested by you.";
+  }
   const override = problem.reviewOverride;
   if (
     override &&
@@ -220,7 +255,9 @@ function context(state, now) {
   const rows = state.problems
     .filter(
       (p) =>
-        String(p.kind || p.type).toLowerCase() !== "theory" &&
+        !["theory", "contest"].includes(
+          String(p.kind || p.type).toLowerCase(),
+        ) &&
         !p.archived &&
         p.primary !== false &&
         (!s.primarySheet || p.sheet === s.primarySheet),
@@ -276,13 +313,16 @@ export function plan(state, now = new Date(), mode = "normal") {
     const age = r.last
       ? daysBetween(localDay(r.last.at, s.timezone), today)
       : 0;
-    if (r.last && !age && r.due !== today) continue;
+    if (r.last && !age && r.due !== today && !p.reviewOn) continue;
     const overdue = r.due ? daysBetween(r.due, today) : -1;
     const eligible =
       allowPass2 &&
       r.first &&
       !r.second &&
-      daysBetween(localDay(r.first.at, s.timezone), today) >= gap(s);
+      daysBetween(
+        r.first.manual ? p.completedOn : localDay(r.first.at, s.timezone),
+        today,
+      ) >= gap(s);
     if (
       p.reviewOverride &&
       p.reviewOverride.attemptId === r.last?.id &&
@@ -324,6 +364,7 @@ export function plan(state, now = new Date(), mode = "normal") {
       });
     } else if (
       !r.pass1 &&
+      !(p.reviewOn && r.due === p.reviewOn) &&
       !["exam", "revision", "revision-only"].includes(mode)
     ) {
       candidates.push({
@@ -416,7 +457,10 @@ function projection(rows, s, today, todayMinutes) {
         first: r.first ? 0 : firstCost,
         second: two ? Math.ceil(firstCost * 0.85) : 0,
         eligible: r.first
-          ? addDays(localDay(r.first.at, s.timezone), gap(s))
+          ? addDays(
+              r.first.manual ? p.completedOn : localDay(r.first.at, s.timezone),
+              gap(s),
+            )
           : null,
       };
     })

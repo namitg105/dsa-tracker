@@ -6,12 +6,12 @@
 
 - Daily planning, history, timers, revision decisions, independent passes, study days, import, manual problems, offline reload and backup restoration.
 - Notebook, journal, calendar, planner, mock interview and analytics render tests.
-- 26 Node tests, two Edge browser workflows, disposable PostgreSQL tests, syntax checks, lint, production build and npm audit. See TESTING.md.
+- 29 Node tests, three Edge browser workflows, disposable PostgreSQL tests, syntax checks, lint, production build and npm audit. See TESTING.md.
 - Synthetic screenshots recorded at 1366×900 and 390×844.
 
 ## Partial and pending
 
-- Authorized full curriculum import needs user data. Only six examples ship.
+- A-to-Z includes 453 practice links, 42 lessons and 16 contests. The static snapshot requires periodic refresh.
 - Local IndexedDB is primary. Cloud backup is manual. No automatic multi-device merge, background upload or user switching. Supabase, Sheets and Telegram need live configuration and validation.
 - Weekly and monthly reviews are generated on access. Scheduled automation handles Sheets and a morning reminder. Evening and periodic alerts, automatic backup uploads and persistent scheduled reports remain open.
 - Self-assessed interviews and notebook tools are functional but lack voice entry, a full comparison tool and advanced transfer scoring. Analytics cover a subset of the requested charts and filters.

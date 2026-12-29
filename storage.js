@@ -1,3 +1,4 @@
+import { curriculum } from "./a2z.js";
 export const defaults = {
   name: "",
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
@@ -21,53 +22,12 @@ export const defaults = {
   language: "C++",
   intervals: [1, 3, 7, 14, 30, 60, 90],
 };
-const seeds = [
-  [
-    "Sum of array elements",
-    "Arrays",
-    "Array traversal",
-    "https://takeuforward.org/practice/dsa/sum-of-array-elements",
-  ],
-  ["Two Sum", "Arrays", "Hashing", "https://leetcode.com/problems/two-sum/"],
-  [
-    "Move Zeroes",
-    "Arrays",
-    "Two pointers",
-    "https://leetcode.com/problems/move-zeroes/",
-  ],
-  [
-    "Binary Search",
-    "Binary search",
-    "Binary search",
-    "https://leetcode.com/problems/binary-search/",
-  ],
-  [
-    "Search Insert Position",
-    "Binary search",
-    "Lower bound",
-    "https://leetcode.com/problems/search-insert-position/",
-  ],
-  [
-    "Linked List Cycle",
-    "Linked lists",
-    "Fast and slow pointers",
-    "https://leetcode.com/problems/linked-list-cycle/",
-  ],
-];
 export function initial() {
   return {
+    catalogVersion: 1,
     version: 1,
     settings: { ...defaults },
-    problems: seeds.map(([title, topic, pattern, url], i) => ({
-      id: "starter-" + (i + 1),
-      title,
-      topic,
-      pattern,
-      url,
-      order: i + 1,
-      sheet: "Starter selection",
-      difficulty: "Easy",
-    })),
+    problems: curriculum(),
     attempts: [],
   };
 }
@@ -93,6 +53,7 @@ export function validate(s) {
       (p) =>
         typeof p.title !== "string" ||
         !p.title ||
+        (p.leetcode && !/^https:\/\/leetcode\.com\//i.test(p.leetcode)) ||
         (p.url && !/^https?:\/\//i.test(p.url)),
     )
   )
