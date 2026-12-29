@@ -128,13 +128,11 @@ test("a stale tab cannot overwrite completed practice or restore malformed backu
   await stale.reload();
   await expect(stale.locator("[name=name]")).toHaveValue("");
   await stale.locator('#sidebar a[href="#backup"]').click();
-  await stale
-    .locator("#file")
-    .setInputFiles({
-      name: "bad.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"version":1}'),
-    });
+  await stale.locator("#file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"version":1}'),
+  });
   await expect(stale.locator("#restore")).toBeDisabled();
   await expect(stale.locator("#preview")).toContainText("Expected a complete");
   await stale.locator('#sidebar a[href="#a2z"]').click();

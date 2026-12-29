@@ -8,3 +8,8 @@
 - Notebook, journal, calendar and interviews.
 - Portable backups, Excel import and optional cloud integrations.
 - Browser and migration verification.
+
+### Fixed
+
+- Mobile journal layout, interview problem selection, stale backup previews and cloud upload guards.
+- Sheets tab sizing, empty-cell comparisons and deferred review coverage.

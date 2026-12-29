@@ -12,7 +12,7 @@ The database is a versioned secondary copy of a single local browser workspace. 
 
 ## Enable a scheduled job
 
-In your private GitHub repository, open **Settings / Secrets and variables / Actions**. Add repository variables and secrets below. Keep Actions spending within the included allowance. Enable Actions in the repository, then manually run **Personal learning automation** on the default branch. Configure at least one integration before enabling the scheduler.
+In your private GitHub repository, open **Settings / Secrets and variables / Actions**. Add repository variables and secrets below. Keep Actions spending within the included allowance. Enable Actions in the repository, then manually run **Personal learning automation** on the default branch. The workflow must first be merged into the default branch. Configure at least one integration before enabling the scheduler.
 
 | Repository variables | Value |
 |---|---|
@@ -20,7 +20,7 @@ In your private GitHub repository, open **Settings / Secrets and variables / Act
 | SUPABASE_URL | Project HTTPS origin |
 | SHEETS_ENABLED | true only when the destination spreadsheet is ready |
 | TELEGRAM_ENABLED | true only after explicitly choosing to receive a real message |
-| REMINDER_HOUR | Local hour, 0–23; defaults to 8 |
+| REMINDER_HOUR | Local hour, 0–23; falls back to the uploaded setting, then 8 |
 | QUIET_FROM / QUIET_TO | Local hours; defaults to 21 and 7 |
 
 | Repository secrets | Value |
