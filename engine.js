@@ -174,7 +174,18 @@ function replay(list, settings) {
 }
 
 export function progress(problem, attempts, settings = {}) {
-  return replay(history(attempts, problem.id), settings);
+  const result = replay(history(attempts, problem.id), settings);
+  const override = problem.reviewOverride;
+  if (
+    override &&
+    result.last &&
+    override.attemptId === result.last.id &&
+    /^\d{4}-\d{2}-\d{2}$/.test(override.due)
+  ) {
+    result.due = override.due;
+    result.reason = "Manually rescheduled for " + override.due + ".";
+  }
+  return result;
 }
 
 function budget(day, s) {
@@ -216,7 +227,7 @@ function context(state, now) {
     )
     .map((p) => {
       const list = grouped.get(p.id) || [],
-        r = replay(list, s);
+        r = progress(p, list, s);
       const times = list
         .filter((a) => full(a) && practice(a))
         .map(duration)
@@ -265,13 +276,21 @@ export function plan(state, now = new Date(), mode = "normal") {
     const age = r.last
       ? daysBetween(localDay(r.last.at, s.timezone), today)
       : 0;
-    if (r.last && !age) continue;
+    if (r.last && !age && r.due !== today) continue;
     const overdue = r.due ? daysBetween(r.due, today) : -1;
     const eligible =
       allowPass2 &&
       r.first &&
       !r.second &&
       daysBetween(localDay(r.first.at, s.timezone), today) >= gap(s);
+    if (
+      p.reviewOverride &&
+      p.reviewOverride.attemptId === r.last?.id &&
+      r.due > today &&
+      !eligible &&
+      mode !== "recovery"
+    )
+      continue;
     if (overdue >= 0 || eligible || (mode === "recovery" && r.last)) {
       const deep = eligible || r.stage >= 2;
       const minutes = deep ? cost : independent(r.last) ? 3 : 7;

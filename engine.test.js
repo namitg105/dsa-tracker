@@ -121,3 +121,28 @@ test("correction recomputes mastery and qualification from surviving records", (
   assert.equal(progress(p, [a, b], s).mastery, "Retained");
   assert.equal(progress(p, [b], s).pass2, false);
 });
+test("manual review dates apply only to the latest attempt and feed the queue", () => {
+  const p = {
+    id: "x",
+    title: "Test",
+    reviewOverride: { attemptId: "a", due: "2026-01-08" },
+  };
+  const a = {
+    id: "a",
+    problemId: "x",
+    mode: "learn",
+    outcome: "failed",
+    at: "2026-01-01T00:00:00Z",
+    minutes: 10,
+  };
+  const settings = { timezone: "UTC", minutes: 60, weekendMinutes: 60 };
+  const state = { problems: [p], attempts: [a], settings };
+  assert.equal(progress(p, [a], settings).due, "2026-01-08");
+  assert.equal(plan(state, new Date("2026-01-02T12:00:00Z")).length, 0);
+  assert.equal(plan(state, new Date("2026-01-08T12:00:00Z")).length, 1);
+  assert.equal(
+    progress(p, [a, { ...a, id: "b", at: "2026-01-03T00:00:00Z" }], settings)
+      .due,
+    "2026-01-04",
+  );
+});

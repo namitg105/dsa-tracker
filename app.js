@@ -107,7 +107,15 @@ function save() {
       $("pr-saved")?.replaceChildren("Save failed. Export your backup.");
       throw err;
     });
-  queue.catch(() => {});
+  queue.catch(() => {
+    const notice = document.createElement("button");
+    notice.id = "save-error";
+    notice.textContent =
+      "Save failed. Download this tab’s data before reloading.";
+    notice.onclick = () =>
+      download("dsa-os-recovery.json", JSON.stringify(state, null, 2));
+    if (!$("save-error")) document.body.append(notice);
+  });
   return queue;
 }
 const ctx = { root, state, go, toast, save, esc };
@@ -322,6 +330,9 @@ function today(reviews) {
     m = stats(state, now);
   const tasks = plan(state, now, reviews ? "revision" : mode);
   const active = Object.values(state.practiceTimers || {})[0];
+  const countdown = s.interviewDate
+    ? Math.round((Date.parse(s.interviewDate) - Date.parse(day)) / 86400000)
+    : null;
   const first = tasks[0],
     done = new Set(
       state.attempts
@@ -333,6 +344,8 @@ function today(reviews) {
         .map((a) => a.problemId),
     ).size;
   const due = state.problems.filter((p) => {
+    if (p.archived || (p.parked && (!p.returnDate || p.returnDate > day)))
+      return false;
     const d = progress(p, state.attempts, s).due;
     return d && d <= day;
   });
@@ -352,6 +365,7 @@ function today(reviews) {
           },
       )
     : tasks;
+  if (reviews) ctx.tasks = items;
   const deferred = due.filter(
     (p) => !tasks.some((t) => t.problem.id === p.id),
   ).length;
@@ -481,6 +495,17 @@ function today(reviews) {
         '</p><p class="micro">Focus area</p><p>' +
         esc(m.weak) +
         '</p></section></div><div class="actions"><button id="busy">I only have 15 minutes</button><button id="resume">Resume after a break</button></div>');
+  if (!reviews && countdown !== null)
+    root
+      .querySelector(".headrow p")
+      .insertAdjacentText(
+        "beforeend",
+        countdown > 0
+          ? " · " + countdown + " days to interviews"
+          : countdown === 0
+            ? " · Interviews begin today"
+            : " · Interviews started",
+      );
   if (!reviews && deferred)
     root
       .querySelector(".dashgrid .box footer")

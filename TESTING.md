@@ -1,8 +1,8 @@
-﻿# Testing
+# Testing
 
 Node 24 on Windows. Run npm ci followed by the commands below.
 
-- npm test — 25 passed, including mock provider requests, scheduling, import, workbook, backup and notebook checks.
+- npm test — 26 passed, including mock provider requests, scheduling, import, workbook, backup and notebook checks.
 - npm run db — PGlite migration passed with emulated Supabase roles, two synthetic users, immutable snapshots and unique version checks.
 - npm run lint and npm run check — passed ESLint rules and JavaScript parsing. This is a JavaScript project with no TypeScript compilation.
 - npm run build — 17 assets built. npm audit --audit-level=high reported zero vulnerabilities in npm dependencies. The vendored spreadsheet library is outside npm audit.

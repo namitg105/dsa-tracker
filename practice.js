@@ -169,6 +169,8 @@ export function reconcile(existing, rows, sheet, primary = true) {
     duplicates = 0;
   for (const row of rows) {
     const sheetName = row.sheet || sheet;
+    if (["__proto__", "constructor", "prototype"].includes(row.id))
+      throw Error("Reserved problem ID.");
     const matches = result.filter(
       (p) =>
         (row.id && p.id === row.id) ||
@@ -507,6 +509,29 @@ function detail(ctx, p) {
         .join("") || "<p>Your first attempt will appear here.</p>"
     }`;
   if (h.length) {
+    root
+      .querySelector(".pr-summary")
+      .insertAdjacentHTML(
+        "afterend",
+        '<details class="pr-reschedule"><summary>Reschedule review</summary><form><label>Review date<input name="due" type="date" required value="' +
+          e(s.due) +
+          '"></label><button>Change date</button><button type="button" id="pr-reset-date">Use automatic date</button></form></details>',
+      );
+    const reschedule = root.querySelector(".pr-reschedule form");
+    reschedule.onsubmit = async (ev) => {
+      ev.preventDefault();
+      p.reviewOverride = {
+        attemptId: s.last.id,
+        due: reschedule.elements.due.value,
+      };
+      await save();
+      detail(ctx, p);
+    };
+    listen(root, "pr-reset-date", async () => {
+      delete p.reviewOverride;
+      await save();
+      detail(ctx, p);
+    });
     const solved = h.filter(
       (a) =>
         a.outcome === "independent" &&
@@ -528,7 +553,7 @@ function detail(ctx, p) {
       );
       return (
         (days ? days + " days ago" : "Today") +
-        " ? " +
+        " · " +
         new Date(a.at).toLocaleString(undefined, {
           timeZone: state.settings.timezone,
         })
@@ -555,6 +580,10 @@ function detail(ctx, p) {
           ) + " min"
         : "None yet",
       "Mastery evidence": s.mastery,
+      "Previous interval": s.previousInterval
+        ? s.previousInterval + " days"
+        : "None",
+      "Current interval": s.interval + " days",
       "Recall lapses": s.lapses,
       "Pass 1": s.pass1 ? "Qualified" : "Pending",
       "Pass 2": s.pass2 ? "Qualified" : "Pending",
@@ -753,6 +782,7 @@ function log(ctx, p, session, original) {
     if (index >= 0) state.attempts[index] = a;
     else state.attempts.push(a);
     if (session) delete state.practiceTimers[p.id];
+    if (!original) delete p.reviewOverride;
     try {
       await save();
     } catch (err) {
