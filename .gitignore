@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules/
+dist/
+exports/
+backups/
+*.zip
+*.db
+test-results/
+playwright-report/
