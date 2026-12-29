@@ -1,0 +1,35 @@
+name: Personal learning automation
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: personal-learning-automation
+  cancel-in-progress: false
+jobs:
+  synchronize:
+    if: vars.AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node automation/run.js
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          DSA_EMAIL: ${{ secrets.DSA_EMAIL }}
+          DSA_PASSWORD: ${{ secrets.DSA_PASSWORD }}
+          SHEETS_ENABLED: ${{ vars.SHEETS_ENABLED }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REMINDER_HOUR: ${{ vars.REMINDER_HOUR }}
+          QUIET_FROM: ${{ vars.QUIET_FROM || '21' }}
+          QUIET_TO: ${{ vars.QUIET_TO || '7' }}
