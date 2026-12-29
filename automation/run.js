@@ -26,13 +26,7 @@ function table(rows) {
 }
 export function tabs(s, now, revision) {
   const analytics = stats(s, now);
-  const queue = plan(s, now).map((x) => ({
-    id: x.problem.id,
-    title: x.problem.title,
-    mode: x.mode,
-    minutes: x.minutes,
-    reason: x.reason,
-  }));
+
   const problems = s.problems.map((p) => {
     const r = progress(p, s.attempts, s.settings);
     return {
@@ -43,6 +37,30 @@ export function tabs(s, now, revision) {
       mastery: r.mastery,
     };
   });
+  const today = localDay(now, s.settings.timezone);
+  const planned = new Map(
+    plan(s, now, "revision").map((t) => [t.problem.id, t]),
+  );
+  const queue = problems
+    .filter(
+      (p) =>
+        p.nextReview &&
+        p.nextReview <= today &&
+        !p.archived &&
+        !(p.parked && (!p.returnDate || p.returnDate > today)),
+    )
+    .map((p) => {
+      const task = planned.get(p.id);
+      return {
+        id: p.id,
+        title: p.title,
+        due: p.nextReview,
+        mode: task?.mode || "review",
+        minutes: task?.minutes ?? "",
+        reason: task?.reason || "Due outside the current plan",
+      };
+    })
+    .sort((a, b) => a.due.localeCompare(b.due));
   const rows = (v) =>
     Array.isArray(v)
       ? v
@@ -71,7 +89,7 @@ export function tabs(s, now, revision) {
             id: a.id,
             at: a.at,
             problemId: a.problemId,
-            category: a.category,
+            category: a.mistakeCategory || a.category,
             mistake: a.mistake,
           })),
       ),
@@ -145,19 +163,47 @@ export async function syncSheets(id, token, desired, request = fetch) {
       { headers, method: "POST", body: JSON.stringify(body) },
       request,
     );
-  const existing = new Set(
-    (await get("?fields=sheets(properties(title))")).sheets.map(
-      (x) => x.properties.title,
-    ),
+  const sheets = (
+    await get(
+      "?fields=sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)))",
+    )
+  ).sheets;
+  const existing = new Map(
+    sheets.map((x) => [x.properties.title, x.properties]),
   );
-  const missing = Object.keys(desired).filter((k) => !existing.has(k));
-  if (missing.length)
-    await post(":batchUpdate", {
-      requests: missing.map((title) => ({
-        addSheet: { properties: { title } },
-      })),
-    });
-  const ranges = new URLSearchParams();
+  const requests = [];
+  for (const [title, rows] of Object.entries(desired)) {
+    const sheet = existing.get(title);
+    const rowCount = Math.max(1, rows.length);
+    const columnCount = Math.max(1, rows[0]?.length || 0);
+    if (!sheet) {
+      requests.push({
+        addSheet: {
+          properties: { title, gridProperties: { rowCount, columnCount } },
+        },
+      });
+      continue;
+    }
+    const grid = sheet.gridProperties;
+    if (!grid) continue;
+    for (const [dimension, current, required] of [
+      ["ROWS", grid.rowCount, rowCount],
+      ["COLUMNS", grid.columnCount, columnCount],
+    ]) {
+      if (required > current)
+        requests.push({
+          appendDimension: {
+            sheetId: sheet.sheetId,
+            dimension,
+            length: required - current,
+          },
+        });
+    }
+  }
+  if (requests.length) await post(":batchUpdate", { requests });
+  const ranges = new URLSearchParams({
+    valueRenderOption: "UNFORMATTED_VALUE",
+  });
   for (const title of Object.keys(desired)) ranges.append("ranges", title);
   const data = await get("/values:batchGet?" + ranges);
   const patches = [];
@@ -166,7 +212,10 @@ export async function syncSheets(id, token, desired, request = fetch) {
     for (let i = 0; i < Math.max(before.length, rows.length); i++) {
       const old = before[i] || [],
         next = rows[i] || [];
-      if (JSON.stringify(old) === JSON.stringify(next)) continue;
+      while (old.length && old.at(-1) === "") old.pop();
+      const expected = next.slice();
+      while (expected.length && expected.at(-1) === "") expected.pop();
+      if (JSON.stringify(old) === JSON.stringify(expected)) continue;
       const values = Array.from(
         { length: Math.max(old.length, next.length) },
         (_, j) => next[j] ?? "",
@@ -193,7 +242,7 @@ export function reminder(s, now, env) {
       timeZone: zone,
     }).format(now),
   );
-  const target = Number(env.REMINDER_HOUR || s.settings.reminderHour || 8);
+  const target = Number(env.REMINDER_HOUR || (s.settings.reminderHour ?? 8));
   if (!Number.isInteger(target) || target < 0 || target > 23)
     throw Error("REMINDER_HOUR must be 0 through 23.");
   const from = Number(env.QUIET_FROM ?? 21),

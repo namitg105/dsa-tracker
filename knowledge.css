@@ -214,3 +214,19 @@
     break-inside: avoid;
   }
 }
+.kn form:not(.kn-inline),
+.kn label,
+.panel form,
+.panel label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.kn form > *,
+.kn label > *,
+.panel form > *,
+.settingsgrid label > * {
+  min-width: 0;
+}
+.kn select,
+.panel input {
+  width: 100%;
+}

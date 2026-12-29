@@ -1,6 +1,8 @@
 import { download, validate } from "./storage.js";
 
 export async function connect(host, key, email, password, request = fetch) {
+  if (key.startsWith("sb_secret_"))
+    throw Error("Use a publishable key or legacy anon key.");
   const url = new URL(host);
   if (url.origin !== host.replace(/\/$/, "") || url.protocol !== "https:")
     throw Error("Enter the HTTPS origin of your own Supabase project.");
@@ -53,7 +55,7 @@ export async function connect(host, key, email, password, request = fetch) {
 }
 
 let active = null,
-  base = 0;
+  base = null;
 export function renderCloud(ctx) {
   const { root, state } = ctx;
   root.innerHTML =
@@ -64,6 +66,7 @@ export function renderCloud(ctx) {
   function show(message) {
     form.hidden = !!active;
     el("actions").hidden = !active;
+    el("upload").disabled = base === null;
     status.textContent = message;
   }
   const action = (fn) => async (event) => {
@@ -78,11 +81,15 @@ export function renderCloud(ctx) {
     } catch (e) {
       status.textContent = e.message;
     } finally {
-      button.disabled = false;
+      button.disabled = button === el("upload") && base === null;
     }
   };
   async function inspect() {
-    const row = await active.latest();
+    const connection = active;
+    base = null;
+    el("upload").disabled = true;
+    const row = await connection.latest();
+    if (active !== connection) return;
     base = row?.revision || 0;
     show(
       active.email +
@@ -99,7 +106,7 @@ export function renderCloud(ctx) {
     const data = Object.fromEntries(new FormData(form));
     active = await connect(data.host, data.key, data.email, data.password);
     form.reset();
-    base = 0;
+    base = null;
     show("Connected. Checking versions…");
     await inspect();
   });
@@ -115,7 +122,16 @@ export function renderCloud(ctx) {
       )
     )
       return;
-    await active.push(state, base);
+    const connection = active;
+    const revision = base;
+    base = null;
+    try {
+      await connection.push(state, revision);
+    } catch (err) {
+      el("upload").disabled = true;
+      throw err;
+    }
+    if (active !== connection) return;
     await inspect();
   });
   el("download").onclick = action(async () => {
@@ -125,18 +141,20 @@ export function renderCloud(ctx) {
       "dsa-os-cloud-v" + row.revision + ".json",
       JSON.stringify(validate(row.payload), null, 2),
     );
-    show(
-      "Downloaded. Use Backup and restore to preview and apply this version.",
-    );
+    show("Downloaded. Use Backups to preview and apply this version.");
   });
   el("disconnect").onclick = () => {
     active = null;
-    base = 0;
+    base = null;
     show("Disconnected. Local workspace is still on this device.");
   };
   show(
     active
-      ? "Connected as " + active.email + " · last observed version " + base
+      ? "Connected as " +
+          active.email +
+          (base === null
+            ? " · Check latest version before uploading."
+            : " · last observed version " + base)
       : "Disconnected",
   );
 }

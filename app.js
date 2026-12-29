@@ -292,12 +292,18 @@ function backup() {
       download(k + ".csv", csv(state[k]), "text/csv");
   $("excel").onclick = () =>
     exportWorkbook(state).catch((e) => toast(e.message));
-  let candidate;
+  let candidate,
+    previewId = 0;
   $("file").onchange = async () => {
+    const current = ++previewId;
     candidate = null;
     $("restore").disabled = true;
     try {
-      candidate = validate(JSON.parse(await $("file").files[0].text()));
+      const file = $("file").files[0];
+      if (!file) return;
+      const content = await file.text();
+      if (current !== previewId) return;
+      candidate = validate(JSON.parse(content));
       $("preview").textContent =
         candidate.problems.length +
         " problems, " +
@@ -309,7 +315,7 @@ function backup() {
         " matching attempts.";
       $("restore").disabled = false;
     } catch (e) {
-      $("preview").textContent = e.message;
+      if (current === previewId) $("preview").textContent = e.message;
     }
   };
   $("restore").onclick = async () => {

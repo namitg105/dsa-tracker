@@ -109,7 +109,10 @@ export function renderKnowledge(ctx, page, id) {
     "explanations",
   ])
     k[key] ??= {};
-  const { problems, attempts, settings } = state;
+  const { attempts, settings } = state;
+  const problems = state.problems.filter(
+    (p) => !p.archived && !["theory", "contest"].includes(p.kind || p.type),
+  );
   const today = localDay(new Date(), settings.timezone);
   const rerender = () => renderKnowledge(ctx, page, id);
   const persist = () => {

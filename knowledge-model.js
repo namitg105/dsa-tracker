@@ -277,10 +277,13 @@ const canon = (value) =>
     .toLowerCase()
     .trim();
 export function linked(problems, note) {
-  return problems.filter((p) =>
-    [p.pattern, ...(Array.isArray(p.patterns) ? p.patterns : [])].some(
-      (v) => canon(v) === canon(note.name),
-    ),
+  return problems.filter(
+    (p) =>
+      !p.archived &&
+      !["theory", "contest"].includes(p.kind || p.type) &&
+      [p.pattern, ...(Array.isArray(p.patterns) ? p.patterns : [])].some(
+        (v) => canon(v) === canon(note.name),
+      ),
   );
 }
 export function representatives(problems, attempts, note) {
