@@ -313,7 +313,11 @@ function importer(ctx) {
 function problems(ctx) {
   const { root, state, go } = ctx;
   root.innerHTML =
-    title("Problem library", button("Import curriculum", "pr-add", true)) +
+    title(
+      "Problem library",
+      button("Import curriculum", "pr-add", true) +
+        button("Add problem", "pr-new"),
+    ) +
     `<div class="pr-toolbar"><input id="pr-query" type="search" aria-label="Search problems" placeholder="Search problems, patterns, or notes"><select id="pr-filter" aria-label="Filter problems">${options(["All problems", "Due for review", "Overdue", "Awaiting independent solve", "Pass 2 pending", "Bookmarked", "Parked", "Missing notes", "Required assistance", "Watched solution", "Hard for me", "Officially easy but hard for me", "Forgotten after solving", "No revision in 30 days", "Repeated mistakes", "Interview-ready", "Recently attempted"])}</select><select id="pr-sort" aria-label="Sort problems">${options(["Curriculum order", "Title", "Recent attempt"])}</select>${button("Save view", "pr-save-view")}<select id="pr-views" aria-label="Open saved view"><option value="">Saved views</option>${(state.problemViews || []).map((v, i) => `<option value="${i}">${e(v.name)}</option>`).join("")}</select></div><div id="pr-list"></div>`;
   function show() {
     const q = root.querySelector("#pr-query").value.toLowerCase(),
@@ -443,6 +447,38 @@ function problems(ctx) {
   listen(root, "pr-query", show, "input");
   listen(root, "pr-filter", show, "change");
   listen(root, "pr-add", () => importer(ctx));
+  listen(root, "pr-new", () => {
+    const dialog = modal(
+      root,
+      '<form><h2>Add a problem</h2><label>Title<input name="title" required maxlength="500"></label><label>Practice URL<input type="url" name="url"></label><label>Source<input name="platform" list="sources"></label><datalist id="sources">' +
+        [
+          "LeetCode",
+          "GeeksforGeeks",
+          "Code360",
+          "HackerRank",
+          "Take U Forward",
+          "Codeforces",
+        ]
+          .map((n) => '<option value="' + n + '">')
+          .join("") +
+        '</datalist><label>Topic<input name="topic"></label><label>Pattern<input name="pattern"></label><label>Sheet<input name="sheet" value="Personal"></label><label class="pr-check"><input type="checkbox" name="primary">Count toward my target</label><button class="pr-primary">Save problem</button></form>',
+    );
+    dialog.querySelector("form").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const data = Object.fromEntries(new FormData(ev.target));
+      if (!data.title.trim() || (data.url && !safeUrl(data.url)))
+        return ctx.toast("Enter a title and a valid HTTP or HTTPS link.");
+      const primary = !!data.primary;
+      delete data.primary;
+      const result = reconcile(state.problems, [data], data.sheet, primary);
+      if (!result.added)
+        return ctx.toast("This problem already exists in the sheet.");
+      state.problems = result.result;
+      await ctx.save();
+      dialog.close();
+      go("detail", result.result.at(-1).id);
+    };
+  });
   show();
 }
 function detail(ctx, p) {
@@ -704,6 +740,7 @@ function log(ctx, p, session, original) {
       blind: original?.blind ?? session.blind,
       outcome,
       revisionType: original?.revisionType ?? session?.revisionType ?? "full",
+      obligations: original?.obligations ?? session?.obligations ?? [],
       rating: v.rating?.toLowerCase(),
       reveals,
       code: original?.code ?? session?.scratch ?? "",
@@ -750,7 +787,15 @@ function practice(ctx, p, page) {
       );
       return;
     }
+    const task = ctx.tasks?.find(
+      (t) => t.problem.id === p.id && t.mode === mode,
+    );
     session = state.practiceTimers[p.id] = {
+      revisionType:
+        task?.revisionType === "reconstruction"
+          ? "approach"
+          : task?.revisionType || "full",
+      obligations: task?.obligations || [],
       id: uid(),
       started: Date.now(),
       elapsed: 0,

@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191919" />
+    <title>DSA OS · Practice workspace</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="practice.css" />
+    <link rel="stylesheet" href="knowledge.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside id="sidebar"></aside>
+    <div class="shell">
+      <header class="top">
+        <button id="menu" aria-label="Toggle navigation">☰</button
+        ><span>Workspace <b>/</b> <strong id="crumb">Today</strong></span
+        ><button id="search">
+          ⌕ &nbsp; Search workspace <kbd>Ctrl K</kbd>
+        </button>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="palette">
+      <form method="dialog"><button class="close">Close</button></form>
+      <h2>Search workspace</h2>
+      <input
+        id="query"
+        aria-label="Search pages and problems"
+        placeholder="Search pages and problems…"
+      />
+      <div id="results"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

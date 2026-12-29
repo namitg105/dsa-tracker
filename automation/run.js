@@ -193,7 +193,7 @@ export function reminder(s, now, env) {
       timeZone: zone,
     }).format(now),
   );
-  const target = Number(env.REMINDER_HOUR || 8);
+  const target = Number(env.REMINDER_HOUR || s.settings.reminderHour || 8);
   if (!Number.isInteger(target) || target < 0 || target > 23)
     throw Error("REMINDER_HOUR must be 0 through 23.");
   const from = Number(env.QUIET_FROM ?? 21),

@@ -476,7 +476,7 @@ export function renderKnowledge(ctx, page, id) {
     const monthly = page === "monthly",
       weekDay = Number(settings.weeklyDay ?? 0);
     const weekday = new Date(today + "T12:00:00Z").getUTCDay();
-    const end = monthly
+    let end = monthly
       ? new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0))
           .toISOString()
           .slice(0, 10)
@@ -484,6 +484,22 @@ export function renderKnowledge(ctx, page, id) {
           today,
           (7 + (Number.isFinite(weekDay) ? weekDay : 0) - weekday) % 7,
         );
+    if (monthly && settings.monthlyDay) {
+      const target = Math.min(settings.monthlyDay, Number(end.slice(-2)));
+      end = end.slice(0, 8) + String(target).padStart(2, "0");
+      if (end < today) {
+        const last = new Date(
+          Date.UTC(+today.slice(0, 4), +today.slice(5, 7) + 1, 0),
+        )
+          .toISOString()
+          .slice(0, 10);
+        end =
+          last.slice(0, 8) +
+          String(
+            Math.min(settings.monthlyDay, Number(last.slice(-2))),
+          ).padStart(2, "0");
+      }
+    }
     title = monthly ? "Monthly review" : "Weekly review";
     subtitle =
       "Session ending " + end + ". Work through the queue in smaller blocks.";
@@ -746,7 +762,7 @@ export function renderKnowledge(ctx, page, id) {
         "Schedule assessment",
         "<p>" +
           e(
-            !settings.deadline
+            !settings.deadline && !settings.interviewDate
               ? "Set a target date for a feasibility assessment."
               : s.feasible
                 ? "Projected to finish by your target."

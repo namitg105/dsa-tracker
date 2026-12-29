@@ -244,11 +244,22 @@ export function plan(state, now = new Date(), mode = "normal") {
   );
   if (["busy", "recovery", "exam"].includes(mode))
     remaining = Math.min(remaining, 15);
-  let reviewTime = Number(s.revisionBudget ?? remaining);
+  let reviewTime = Math.max(
+    0,
+    Number(s.revisionBudget ?? remaining) -
+      sum(
+        attempts
+          .filter(
+            (a) => a.mode === "review" && localDay(a.at, s.timezone) === today,
+          )
+          .map(duration),
+      ),
+  );
   const allowPass2 =
     s.passes !== 1 &&
     (s.planningMode !== "sequential" || rows.every((x) => x.r.pass1));
   const candidates = [];
+  const urgent = mode === "placement";
   for (const { p, r, cost } of rows) {
     if (p.parked && (!p.returnDate || p.returnDate > today)) continue;
     const age = r.last
@@ -304,7 +315,7 @@ export function plan(state, now = new Date(), mode = "normal") {
         reason: r.last
           ? "Reconstruct and verify the earlier attempt."
           : "Next in curriculum order.",
-        score: 10,
+        score: urgent ? 45 : 10,
         obligations: ["first pass"],
       });
     }
@@ -316,6 +327,16 @@ export function plan(state, now = new Date(), mode = "normal") {
       String(a.problem.id).localeCompare(String(b.problem.id)),
   );
   const tasks = [];
+  const fresh = candidates.find((c) => c.mode === "learn");
+  if (
+    fresh &&
+    remaining >= 20 &&
+    mode === "normal" &&
+    candidates[0].mode === "review" &&
+    candidates[0].minutes + fresh.minutes > remaining
+  ) {
+    reviewTime = Math.min(reviewTime, Math.max(3, remaining - 15));
+  }
   for (const c of candidates) {
     const limit =
       c.mode === "review" ? Math.min(remaining, reviewTime) : remaining;
@@ -427,9 +448,14 @@ function projection(rows, s, today, todayMinutes) {
     }
     if (!pending) projected = day;
   }
-  const end = s.deadline
-    ? addDays(s.deadline, -Number(s.bufferDays || 0))
+  const interviewEnd = s.interviewDate
+    ? addDays(s.interviewDate, -Number(s.bufferDays || 0))
     : null;
+  const end = s.deadline
+    ? interviewEnd && interviewEnd < s.deadline
+      ? interviewEnd
+      : s.deadline
+    : interviewEnd;
   let availableDays = 0;
   if (end)
     for (let d = today; d <= end; d = addDays(d, 1))

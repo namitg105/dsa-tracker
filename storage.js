@@ -2,6 +2,13 @@ export const defaults = {
   name: "",
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
   deadline: "",
+  interviewDate: "",
+  bufferDays: 0,
+  revisionBudget: 30,
+  weekdays: [0, 1, 2, 3, 4, 5, 6],
+  experience: "beginner",
+  monthlyDay: 0,
+  reminderHour: 8,
   minutes: 60,
   weekendMinutes: 90,
   gap: 7,
@@ -107,6 +114,43 @@ export function validate(s) {
   )
     throw Error("Invalid or orphaned attempt.");
   new Intl.DateTimeFormat("en", { timeZone: s.settings.timezone });
+  if (
+    !Array.isArray(s.settings.intervals) ||
+    !s.settings.intervals.length ||
+    s.settings.intervals.some(
+      (v, i) =>
+        !Number.isInteger(v) ||
+        v < 1 ||
+        v > 3650 ||
+        v < s.settings.intervals[i - 1],
+    ) ||
+    !["system", "light", "dark"].includes(s.settings.theme) ||
+    ["minutes", "weekendMinutes", "gap", "daily", "passes"].some(
+      (k) =>
+        !Number.isInteger(s.settings[k]) ||
+        s.settings[k] < 0 ||
+        s.settings[k] > 1440,
+    ) ||
+    (s.settings.breaks !== undefined && !Array.isArray(s.settings.breaks)) ||
+    (s.settings.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(s.settings.deadline))
+  )
+    throw Error("Invalid schedule settings.");
+  if (
+    s.attempts.some(
+      (a) =>
+        !["learn", "review", "pass2"].includes(a.mode) ||
+        !Number.isFinite(a.minutes) ||
+        a.minutes < 0 ||
+        (a.reveals !== undefined && !Array.isArray(a.reveals)),
+    )
+  )
+    throw Error("Invalid attempt details.");
+  if (
+    s.problems.some((p) =>
+      ["__proto__", "constructor", "prototype"].includes(p.id),
+    )
+  )
+    throw Error("Reserved problem ID.");
   return s;
 }
 export function openStore() {

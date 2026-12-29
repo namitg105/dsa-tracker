@@ -12,7 +12,7 @@ The database is a versioned secondary copy of a single local browser workspace. 
 
 ## Enable a scheduled job
 
-In your private GitHub repository, open **Settings ? Secrets and variables ? Actions**. Add repository variables and secrets below. Keep Actions spending within the included allowance. Enable Actions in the repository, then manually run **Personal learning automation** on the default branch. Configure at least one integration before enabling the scheduler.
+In your private GitHub repository, open **Settings / Secrets and variables / Actions**. Add repository variables and secrets below. Keep Actions spending within the included allowance. Enable Actions in the repository, then manually run **Personal learning automation** on the default branch. Configure at least one integration before enabling the scheduler.
 
 | Repository variables | Value |
 |---|---|
@@ -56,7 +56,7 @@ For a non-GitHub scheduler, supply the same environment variables to Node 24 and
 
 The snapshot's owner defaults to the authenticated UUID. Two RLS policies isolate reads and inserts. Database uniqueness rejects competing writes to the same version. Client roles cannot update or delete historical versions. Event reservations use a separate owner/key primary key and allow status updates. Server-side integration credentials live in GitHub Actions secrets. A row is limited to 8 MiB; monitor cumulative database usage because every backup is a complete version. Review snapshots and download portable copies before considering retention changes. For project migration, create a new project, apply migrations, create your account and upload restored JSON. [Supabase RLS documentation](https://supabase.com/docs/guides/database/postgres/row-level-security)
 
-The target cost is ?0 within provider quotas. Supabase Free currently lists two active projects, 500 MB of database storage per project and pausing after approximately a week of inactivity. Restore a paused project in its dashboard or use local backups. Check current quotas before enrolling. [Supabase pricing](https://supabase.com/pricing)
+The target cost is ₹0 within provider quotas. Supabase Free currently lists two active projects, 500 MB of database storage per project and pausing after approximately a week of inactivity. Restore a paused project in its dashboard or use local backups. Check current quotas before enrolling. [Supabase pricing](https://supabase.com/pricing)
 
 GitHub Free normally includes 2,000 private-repository hosted minutes per month. The two-hour schedule starts up to 372 jobs in a 31-day month and shares your quota with regression tests and other projects. Scheduled events run from the default branch, may be delayed or dropped, and may be disabled in inactive public repositories. Disable paid usage or configure a stop-usage budget for the relevant product. Review account billing settings before activation. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) · [Scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
