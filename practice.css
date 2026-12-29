@@ -1,0 +1,222 @@
+.pr-heading,
+.pr-actions,
+.pr-toolbar,
+.pr-entry header,
+.pr-summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pr-heading {
+  justify-content: space-between;
+  margin: 0 0 1.25rem;
+}
+.pr-heading h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.pr-toolbar input {
+  flex: 1;
+  min-width: 12rem;
+}
+.pr-toolbar {
+  margin-bottom: 0.9rem;
+}
+.pr-meta,
+.pr-table small,
+.pr-work small,
+.pr-dialog small,
+.pr-summary small,
+.pr-entry time {
+  color: var(--muted);
+}
+.pr-table {
+  border-top: 1px solid var(--line);
+}
+.pr-table .pr-row {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0.4rem;
+  background: transparent;
+  color: var(--text);
+}
+.pr-row strong,
+.pr-row small,
+.pr-summary b,
+.pr-summary small {
+  display: block;
+}
+.pr-row small,
+.pr-summary b {
+  margin-top: 0.32rem;
+}
+.pr-row span:last-child {
+  font-size: 0.8rem;
+}
+.pr-row:hover {
+  background: var(--panel);
+}
+.pr-work,
+.pr-entry,
+.pr-summary {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  margin: 1rem 0;
+}
+.pr-summary {
+  gap: 2.5rem;
+}
+.pr-entry header {
+  justify-content: space-between;
+}
+.pr-entry p,
+.pr-work #pr-hints {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pr-entry time {
+  font-size: 0.83rem;
+}
+.pr-clock {
+  font:
+    500 clamp(2rem, 8vw, 4.2rem)/1.15 ui-monospace,
+    monospace;
+  letter-spacing: -0.065em;
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.pr-work label,
+.pr-dialog label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.85rem 0;
+  font-weight: 550;
+}
+.pr-work textarea,
+.pr-dialog textarea {
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pr-dialog,
+.pr-work,
+.pr-toolbar {
+  color: var(--text);
+}
+.pr-dialog {
+  width: min(34rem, calc(100% - 1.5rem));
+  max-height: 87dvh;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 1.5rem;
+}
+.pr-dialog::backdrop {
+  background: #0009;
+}
+.pr-dialog h2 {
+  margin-top: 0;
+}
+.pr-dialog input,
+.pr-dialog select,
+.pr-dialog textarea,
+.pr-work textarea,
+.pr-work select,
+.pr-toolbar input,
+.pr-toolbar select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.6rem;
+  min-width: 0;
+}
+.pr-dialog .pr-check {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.pr-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.pr-actions button,
+.pr-heading button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.57rem 0.9rem;
+  border-radius: 6px;
+}
+.pr-actions button.pr-primary,
+.pr-heading button.pr-primary {
+  background: #bd2133;
+  color: white;
+  border-color: #bd2133;
+}
+.pr-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pr-dialog .pr-actions {
+  margin: 1rem 0;
+}
+.pr-dialog summary {
+  cursor: pointer;
+}
+.pr-work a {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .pr-pair {
+    grid-template-columns: 1fr;
+  }
+  .pr-toolbar > * {
+    width: 100%;
+  }
+  .pr-summary {
+    gap: 1rem;
+  }
+  .pr-entry header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.pr-evidence {
+  margin: 1rem 0;
+}
+.pr-evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pr-evidence dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  margin: 0.5rem 0;
+  gap: 0.4rem;
+}
+.pr-evidence dt {
+  color: var(--muted);
+}
+.pr-evidence dd {
+  margin: 0;
+}
