@@ -1,0 +1,7 @@
+dist
+vendor-xlsx.js
+SHEETJS-LICENSE.txt
+docs
+*.md
+*.svg
+*.webmanifest
