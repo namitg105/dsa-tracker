@@ -2,6 +2,8 @@
 
 ## Static hosting
 
+The active Pages project is fluxfarmer-dsa. Use the existing project for production uploads. Verify a normal refresh and an offline reload on the custom domain. The service worker caches the directory URL because Pages redirects index.html. If an older worker blocks navigation, hard refresh once and allow the new worker to install.
+
 Use the local setup in README. Run npm run build. Upload only dist to a static HTTPS host. For Cloudflare Pages, create a Pages project with Direct Upload, choose a project name and upload dist. Alternatively, link the private GitHub repository and choose the tested branch, no framework, npm run build, output dist and Node 24. Use the same production origin for updates. A different URL has different browser storage. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
 
 Open the site, check Today, refresh and use the browser's Install app option or Add to Home Screen. Wait for the first online load to finish before going offline. External problem sites require connectivity. Static hosting serves the app publicly to anyone with the address. Practice data stays within your profile unless you explicitly upload or export it. Use a trusted hosting account and a dedicated origin.

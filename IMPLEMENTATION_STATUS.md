@@ -1,6 +1,6 @@
 # Status
 
-0.1.0 development branch feature/practice-workspace. The first working local slice is on GitHub. Main contains the initial project commit. No release or production deployment yet.
+0.1.0 is deployed on Cloudflare Pages at https://dsa.fluxfarmer.dev/. The fix/pages-reload branch addresses a refresh failure caused by caching a redirected index.html response.
 
 ## Verified locally
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Cache the directory URL for offline navigation so refreshing on Cloudflare Pages works.
+
 ### Added
 
 - Local practice workspace, deterministic revision and placement planner.

@@ -96,6 +96,9 @@ test("practice, delayed blind recall, both passes, backup, offline logging and m
   await page.locator("#restore").click();
   await expect(page.locator("#main h1")).toHaveText("Today");
   await page.evaluate(() => navigator.serviceWorker.ready);
+  expect(
+    await page.evaluate(async () => (await caches.match("./"))?.redirected),
+  ).toBe(false);
   await page.reload();
   await expect(page.locator("#main h1")).toHaveText("Today");
   await context.setOffline(true);
