@@ -11,6 +11,8 @@
 
 ## Partial and pending
 
+- GitHub Actions deployment requires the two Cloudflare repository secrets and a successful run on main. See DEPLOYMENT.md.
+
 - A-to-Z includes 453 practice links, 42 lessons and 16 contests. The static snapshot requires periodic refresh.
 - Local IndexedDB is primary. Cloud backup is manual. No automatic multi-device merge, background upload or user switching. Supabase, Sheets and Telegram need live configuration and validation.
 - Weekly and monthly reviews are generated on access. Scheduled automation handles Sheets and a morning reminder. Evening and periodic alerts, automatic backup uploads and persistent scheduled reports remain open.

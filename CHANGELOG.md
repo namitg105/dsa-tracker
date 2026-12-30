@@ -8,6 +8,8 @@
 
 ### Added
 
+- Deploy the existing Pages project from GitHub Actions after main passes verification.
+
 - Local practice workspace, deterministic revision and placement planner.
 - Notebook, journal, calendar and interviews.
 - Portable backups, Excel import and optional cloud integrations.

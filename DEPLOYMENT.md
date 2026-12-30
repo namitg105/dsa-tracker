@@ -2,6 +2,8 @@
 
 ## Static hosting
 
+The Verify workflow deploys the existing fluxfarmer-dsa project after checks pass on main. Pull requests run checks only. For setup, create a Cloudflare token limited to this account with Account → Cloudflare Pages → Edit. Add the token and account ID as repository Actions secrets named CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Keep the token out of Git and chat. Confirm the Pages production branch is main. After merging, check the deploy job and refresh https://dsa.fluxfarmer.dev/ twice. To retry, run Verify on main. For rollback, revert the change on main or use the previous production deployment in Pages.
+
 The active Pages project is fluxfarmer-dsa. Use the existing project for production uploads. Verify a normal refresh and an offline reload on the custom domain. The service worker caches the directory URL because Pages redirects index.html. If an older worker blocks navigation, hard refresh once and allow the new worker to install.
 
 Use the local setup in README. Run npm run build. Upload only dist to a static HTTPS host. For Cloudflare Pages, create a Pages project with Direct Upload, choose a project name and upload dist. Alternatively, link the private GitHub repository and choose the tested branch, no framework, npm run build, output dist and Node 24. Use the same production origin for updates. A different URL has different browser storage. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
