@@ -100,6 +100,8 @@ let state = stored?.value || initial(),
   mode = "normal";
 function save() {
   const snapshot = structuredClone(state);
+  const indicator = $("pr-saved");
+  if (indicator) indicator.textContent = "Saving…";
   queue = queue
     .then(async () => {
       revision = await write(db, snapshot, revision);
@@ -109,6 +111,14 @@ function save() {
       $("pr-saved")?.replaceChildren("Save failed. Export your backup.");
       throw err;
     });
+  const pending = queue;
+  if (indicator)
+    pending.then(
+      () => {
+        if (pending === queue) indicator.textContent = "Saved on this device";
+      },
+      () => {},
+    );
   queue.catch(() => {
     const notice = document.createElement("button");
     notice.id = "save-error";

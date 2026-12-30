@@ -116,8 +116,9 @@ export function renderKnowledge(ctx, page, id) {
   const today = localDay(new Date(), settings.timezone);
   const rerender = () => renderKnowledge(ctx, page, id);
   const persist = () => {
-    save();
+    const pending = save();
     rerender();
+    return pending;
   };
   const uid = (v) => e(v);
   const options = (items, val) =>
@@ -307,8 +308,10 @@ export function renderKnowledge(ctx, page, id) {
       forms.note = (f) => {
         if (!f.name.trim()) return;
         k[group][id] = { ...record, ...f };
-        persist();
-        toast("Notes saved");
+        persist().then(
+          () => toast("Notes saved"),
+          () => {},
+        );
       };
       if (isPattern) {
         const candidates = linked(problems, record);

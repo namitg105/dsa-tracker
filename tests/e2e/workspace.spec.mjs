@@ -36,6 +36,7 @@ test("every navigation view renders on desktop and mobile, and notes survive rel
   await expect(page.locator("#main h1")).toHaveText("Test pattern");
   await page.locator("[data-form=note] [name=notes]").fill("A personal clue");
   await page.locator("[data-form=note] button").click();
+  await expect(page.locator("#toast")).toHaveText("Notes saved");
   await page.reload();
   await expect(page.locator("[data-form=note] [name=notes]")).toHaveValue(
     "A personal clue",

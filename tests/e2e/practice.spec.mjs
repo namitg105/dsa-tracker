@@ -44,6 +44,7 @@ test("practice, delayed blind recall, both passes, backup, offline logging and m
   await expect(page.locator("#pr-clock")).toBeVisible();
   await page.locator("#pr-pad").fill("Private scratchpad");
   await page.locator("#pr-pause").click();
+  await expect(page.locator("#pr-saved")).toHaveText("Saved on this device");
   await page.reload();
   await expect(page.locator("#pr-pause")).toHaveText("Resume");
   await expect(page.locator("#pr-pad")).toHaveValue("Private scratchpad");
